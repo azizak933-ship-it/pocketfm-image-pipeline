@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <div id="dashboard">
+        <div id="left-panel">
+            <div id="header">
+                <h1>Pipeline Monitor</h1>
+                <span id="connection-status" class="disconnected">Disconnected</span>
+            </div>
+
+            <div id="status-panel" class="panel">
+                <h2>Stage Progress</h2>
+                <div id="stage-bar"></div>
+                <div id="stage-label">Waiting for pipeline...</div>
+            </div>
+
+            <div id="config-panel" class="panel collapsible">
+                <h2 class="panel-toggle">Config</h2>
+                <div id="config-content" class="panel-body"></div>
+            </div>
+
+            <div id="rows-panel" class="panel">
+                <h2>Rows <span id="rows-count" class="badge"></span></h2>
+                <div id="rows-table-wrap">
+                    <table id="rows-table">
+                        <thead>
+                            <tr>
+                                <th>Row</th>
+                                <th>Status</th>
+                                <th>Prompts</th>
+                                <th>Images</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="errors-panel" class="panel collapsible">
+                <h2 class="panel-toggle">Errors <span id="errors-count" class="badge badge-red"></span></h2>
+                <div id="errors-content" class="panel-body"></div>
+            </div>
+
+            <div id="audit-panel" class="panel">
+                <h2>Audit Feed</h2>
+                <div id="audit-feed"></div>
+            </div>
+        </div>
+
+        <div id="right-panel">
+            <canvas id="iso-canvas"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.3/pixi.min.js"></script>
+    <script type="module" src="/static/js/iso/scene.js"></script>
+    <script type="module" src="/static/js/iso/room.js"></script>
+    <script type="module" src="/static/js/iso/workstation.js"></script>
+    <script type="module" src="/static/js/iso/sprite-atlas.js"></script>
+    <script type="module" src="/static/js/iso/animation.js"></script>
+    <script type="module" src="/static/js/iso/agent.js"></script>
+    <script type="module" src="/static/js/panels/status-panel.js"></script>
+    <script type="module" src="/static/js/panels/rows-table.js"></script>
+    <script type="module" src="/static/js/panels/audit-feed.js"></script>
+    <script type="module" src="/static/js/panels/errors-panel.js"></script>
+    <script type="module" src="/static/js/panels/config-panel.js"></script>
+    <script type="module" src="/static/js/event-mapper.js"></script>
+    <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

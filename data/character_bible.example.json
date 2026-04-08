@@ -1,0 +1,10 @@
+[
+  {
+    "name": "CHARACTER NAME",
+    "aliases": ["CHARACTER NAME", "SHORT NAME"],
+    "description": "Who: ...\nAge: ...\nTraits: ...\nCostumes: ...",
+    "reference_images": [
+      "https://cdn.midjourney.com/YOUR_IMAGE_URL"
+    ]
+  }
+]

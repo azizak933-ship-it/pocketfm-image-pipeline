@@ -1,0 +1,37 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a14; }
+#viz-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#viz-canvas:active { cursor: grabbing; }
+
+/* HUD overlay */
+#hud {
+    position: fixed; top: 16px; left: 16px;
+    font: 12px/1.4 'JetBrains Mono', 'Fira Code', monospace;
+    color: #8888a0; pointer-events: none; z-index: 10;
+}
+#hud-status { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #f87171; }
+.dot.connected { background: #4ade80; box-shadow: 0 0 6px #4ade8066; }
+#hud-stage { font-size: 16px; color: #e0e0f0; font-weight: 600; }
+#hud-progress { color: #6a6a88; margin-top: 2px; }
+
+/* Legend */
+#hud-legend {
+    position: fixed; bottom: 16px; left: 16px;
+    font: 11px/1.6 'JetBrains Mono', monospace;
+    color: #6a6a88; pointer-events: none; z-index: 10;
+    display: flex; gap: 16px;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+/* Back link */
+#back-link {
+    position: fixed; top: 16px; right: 16px;
+    font: 11px 'JetBrains Mono', monospace;
+    color: #4a4a68; text-decoration: none;
+    border: 1px solid #2a2a40; padding: 4px 10px;
+    border-radius: 4px; z-index: 10;
+    transition: color .2s, border-color .2s;
+}
+#back-link:hover { color: #8888a0; border-color: #4a4a68; }

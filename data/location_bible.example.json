@@ -1,0 +1,8 @@
+[
+  {
+    "name": "LOCATION NAME",
+    "aliases": ["LOCATION NAME", "ALTERNATE NAME 1", "ALTERNATE NAME 2"],
+    "description": "Visual description of the location for prompt generation",
+    "reference_images": []
+  }
+]

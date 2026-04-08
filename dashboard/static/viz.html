@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Visualization</title>
+    <link rel="stylesheet" href="/static/css/viz.css">
+</head>
+<body>
+    <canvas id="viz-canvas"></canvas>
+
+    <!-- HUD overlay -->
+    <div id="hud">
+        <div id="hud-status">
+            <span id="hud-dot" class="dot"></span>
+            <span id="hud-label">Connecting...</span>
+        </div>
+        <div id="hud-stage"></div>
+        <div id="hud-progress"></div>
+    </div>
+
+    <div id="hud-legend">
+        <div class="legend-item"><span class="swatch" style="background:#4ade80"></span>Sheets Archive</div>
+        <div class="legend-item"><span class="swatch" style="background:#60a5fa"></span>Prompt Lab</div>
+        <div class="legend-item"><span class="swatch" style="background:#a78bfa"></span>The Vault</div>
+        <div class="legend-item"><span class="swatch" style="background:#fb923c"></span>Image Studio</div>
+        <div class="legend-item"><span class="swatch" style="background:#34d399"></span>Dispatch</div>
+    </div>
+
+    <a id="back-link" href="/">Dashboard</a>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.3/pixi.min.js"></script>
+    <script type="module" src="/static/js/viz/viz-app.js"></script>
+</body>
+</html>

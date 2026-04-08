@@ -1,0 +1,56 @@
+# Credentials & secrets
+credentials.json
+*.json.key
+.env
+.env.*
+
+# PocketFM auth (contains live session tokens)
+data/api_capture.json
+
+# Runtime config (contains sheet URLs, personal settings)
+data/config.json
+!data/config.example.json
+
+# Character & location bibles (project-specific data)
+data/character_bible.json
+!data/character_bible.example.json
+data/location_bible.json
+!data/location_bible.example.json
+
+# Pipeline runtime state
+data/state.json
+data/audit.log
+
+# Generated images (binary, large)
+data/images/
+
+# Generated prompts (project-specific)
+data/prompts/
+
+# Batch run data (project-specific)
+data/submission_tasks*.json
+data/task_ids*.json
+data/image_results*.json
+data/generation_results*.json
+data/cd_v3_prompts.json
+data/cd_system_prompt.txt
+data/sheet_preview*.csv
+data/js_row_*.json
+data/js_submit_*.js
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Vendored JS libraries
+dashboard/static/lib/
+
+# Claude Code local config
+.claude/
+
+# macOS
+.DS_Store
