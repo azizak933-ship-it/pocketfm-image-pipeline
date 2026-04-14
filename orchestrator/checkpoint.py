@@ -22,10 +22,22 @@ def save_checkpoint(state: PipelineState):
     os.replace(tmp, STATE_FILE)
     try:
         from dashboard.event_bus import bus
-        bus.emit({"type": "state_update", "ts": state.last_checkpoint.isoformat(), "data": json.loads(state.model_dump_json())})
+
+        bus.emit(
+            {
+                "type": "state_update",
+                "ts": state.last_checkpoint.isoformat(),
+                "data": json.loads(state.model_dump_json()),
+            }
+        )
     except ImportError:
         pass
-    audit(state.stage.value, "-", "checkpoint_saved", f"rows={state.completed_rows}/{state.total_rows}")
+    audit(
+        state.stage.value,
+        "-",
+        "checkpoint_saved",
+        f"rows={state.completed_rows}/{state.total_rows}",
+    )
 
 
 def load_checkpoint() -> Optional[PipelineState]:
@@ -36,7 +48,9 @@ def load_checkpoint() -> Optional[PipelineState]:
         with open(STATE_FILE) as f:
             data = json.load(f)
         state = PipelineState.model_validate(data)
-        log.info(f"Loaded checkpoint: stage={state.stage.value}, rows={state.completed_rows}/{state.total_rows}")
+        log.info(
+            f"Loaded checkpoint: stage={state.stage.value}, rows={state.completed_rows}/{state.total_rows}"
+        )
         return state
     except Exception as e:
         log.error(f"Failed to load checkpoint: {e}")

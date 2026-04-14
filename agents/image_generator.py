@@ -61,9 +61,16 @@ async def run(state: PipelineState):
 
     # Load character + location bibles for reference images
     from utils.character_bible import (
-        load_bible, load_location_bible, get_all_reference_images_for_prompt,
+        load_bible,
+        load_location_bible,
+        get_all_reference_images_for_prompt,
     )
-    char_bible = load_bible(config.character_bible_path) if config.character_bible_path else load_bible()
+
+    char_bible = (
+        load_bible(config.character_bible_path)
+        if config.character_bible_path
+        else load_bible()
+    )
     loc_bible = load_location_bible()
     if char_bible:
         log.info(f"Character bible loaded: {len(char_bible)} characters")
@@ -97,7 +104,9 @@ async def run(state: PipelineState):
 
     processed = 0
     for idx, (row_id, progress) in enumerate(pending_rows):
-        log.info(f"\n[{idx+1}/{len(pending_rows)}] Generating images for row {row_id}")
+        log.info(
+            f"\n[{idx + 1}/{len(pending_rows)}] Generating images for row {row_id}"
+        )
 
         # Load and re-verify prompts
         prompt_file = prompts_dir / f"row_{row_id}.json"
@@ -130,9 +139,15 @@ async def run(state: PipelineState):
                 log.info(f"  Prompt {prompt_obj.index}: {prompt_obj.text[:60]}...")
 
                 # Find reference images for characters AND locations in this specific prompt
-                ref_urls = get_all_reference_images_for_prompt(
-                    prompt_obj.text, char_bible, loc_bible,
-                ) if (char_bible or loc_bible) else []
+                ref_urls = (
+                    get_all_reference_images_for_prompt(
+                        prompt_obj.text,
+                        char_bible,
+                        loc_bible,
+                    )
+                    if (char_bible or loc_bible)
+                    else []
+                )
 
                 result = await adapter.generate_image(
                     prompt=prompt_obj.text,
@@ -158,12 +173,18 @@ async def run(state: PipelineState):
             prompt_idx, image_result = result
             if image_result.image_url:
                 save_path = str(row_images_dir / f"prompt_{prompt_idx}.png")
-                success = await _download_image(download_client, image_result.image_url, save_path)
+                success = await _download_image(
+                    download_client, image_result.image_url, save_path
+                )
                 if success:
                     image_paths.append(save_path)
-                    log.info(f"  Prompt {prompt_idx}: saved to {save_path} ({image_result.generation_time_ms}ms)")
+                    log.info(
+                        f"  Prompt {prompt_idx}: saved to {save_path} ({image_result.generation_time_ms}ms)"
+                    )
                 else:
-                    failed_prompts.append(f"Prompt {prompt_idx}: download/validation failed")
+                    failed_prompts.append(
+                        f"Prompt {prompt_idx}: download/validation failed"
+                    )
             else:
                 failed_prompts.append(f"Prompt {prompt_idx}: no image URL in response")
 
@@ -178,7 +199,9 @@ async def run(state: PipelineState):
             progress.status = "images_generated"
             processed += 1
             audit(
-                "IMAGE_GEN", row_id, "images_generated",
+                "IMAGE_GEN",
+                row_id,
+                "images_generated",
                 f"success={len(image_paths)}, failed={len(failed_prompts)}",
             )
         else:
@@ -190,4 +213,6 @@ async def run(state: PipelineState):
     await adapter.close()
     await download_client.aclose()
 
-    log.info(f"\nImage generation complete: {processed}/{len(pending_rows)} rows succeeded")
+    log.info(
+        f"\nImage generation complete: {processed}/{len(pending_rows)} rows succeeded"
+    )

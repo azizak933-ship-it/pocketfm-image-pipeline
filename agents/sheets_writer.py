@@ -32,9 +32,11 @@ def _upload_to_drive(file_path: str, folder_id: str, creds) -> str:
     file_name = Path(file_path).name
     file_metadata = {"name": file_name, "parents": [folder_id]}
     media = MediaFileUpload(file_path, resumable=True)
-    uploaded = service.files().create(
-        body=file_metadata, media_body=media, fields="id"
-    ).execute()
+    uploaded = (
+        service.files()
+        .create(body=file_metadata, media_body=media, fields="id")
+        .execute()
+    )
     file_id = uploaded["id"]
 
     # Make publicly viewable
@@ -88,7 +90,9 @@ async def run(state: PipelineState):
         output_col_idx = _col_letter_to_index(col_ref)
     else:
         output_col_idx = next(
-            i for i, h in enumerate(header) if h.strip().lower() == col_ref.strip().lower()
+            i
+            for i, h in enumerate(header)
+            if h.strip().lower() == col_ref.strip().lower()
         )
 
     # Resolve status column index
@@ -97,7 +101,9 @@ async def run(state: PipelineState):
         status_col_idx = _col_letter_to_index(status_ref)
     else:
         status_col_idx = next(
-            i for i, h in enumerate(header) if h.strip().lower() == status_ref.strip().lower()
+            i
+            for i, h in enumerate(header)
+            if h.strip().lower() == status_ref.strip().lower()
         )
 
     output_col_letter = _index_to_col_letter(output_col_idx)
@@ -116,7 +122,9 @@ async def run(state: PipelineState):
         if config.google_drive_folder_id:
             for img_path in image_paths:
                 if Path(img_path).exists():
-                    url = _upload_to_drive(img_path, config.google_drive_folder_id, creds)
+                    url = _upload_to_drive(
+                        img_path, config.google_drive_folder_id, creds
+                    )
                     image_urls.append(url)
                     log.info(f"  Uploaded {Path(img_path).name} -> {url}")
                 else:

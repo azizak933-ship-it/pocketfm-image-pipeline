@@ -12,7 +12,9 @@ class ImageResult(BaseModel):
 
 class BaseImageAdapter(ABC):
     @abstractmethod
-    async def generate_image(self, prompt: str, aspect_ratio: str, model: str) -> ImageResult:
+    async def generate_image(
+        self, prompt: str, aspect_ratio: str, model: str
+    ) -> ImageResult:
         """Generate an image from a prompt. Returns the result with URL or local path."""
         ...
 

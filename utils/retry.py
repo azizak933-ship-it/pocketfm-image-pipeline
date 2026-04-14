@@ -26,7 +26,9 @@ def with_retry(
                 except retryable_exceptions as e:
                     last_exc = e
                     if attempt == max_attempts:
-                        log.error(f"[retry] {func.__name__} failed after {max_attempts} attempts: {e}")
+                        log.error(
+                            f"[retry] {func.__name__} failed after {max_attempts} attempts: {e}"
+                        )
                         raise
                     delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
                     jitter = random.uniform(0, delay * 0.1)

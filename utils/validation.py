@@ -3,7 +3,9 @@ from pathlib import Path
 
 
 def is_valid_google_sheet_url(url: str) -> bool:
-    return bool(re.match(r"https://docs\.google\.com/spreadsheets/d/[a-zA-Z0-9_-]+", url))
+    return bool(
+        re.match(r"https://docs\.google\.com/spreadsheets/d/[a-zA-Z0-9_-]+", url)
+    )
 
 
 def is_valid_claude_project_url(url: str) -> bool:
@@ -21,9 +23,7 @@ def is_valid_image_file(path: str) -> bool:
     jpeg_magic = b"\xff\xd8\xff"
     webp_magic = b"RIFF"
     return (
-        header[:8] == png_magic
-        or header[:3] == jpeg_magic
-        or header[:4] == webp_magic
+        header[:8] == png_magic or header[:3] == jpeg_magic or header[:4] == webp_magic
     )
 
 

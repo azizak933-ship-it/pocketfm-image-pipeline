@@ -16,7 +16,9 @@ def setup_logger(name: str = "pipeline") -> logging.Logger:
     console = logging.StreamHandler(sys.stdout)
     console.setLevel(logging.INFO)
     console.setFormatter(
-        logging.Formatter("[%(asctime)s] %(levelname)-8s %(message)s", datefmt="%H:%M:%S")
+        logging.Formatter(
+            "[%(asctime)s] %(levelname)-8s %(message)s", datefmt="%H:%M:%S"
+        )
     )
     logger.addHandler(console)
     return logger
@@ -37,6 +39,7 @@ def audit(stage: str, row_id: str, action: str, detail: str = "", level: str = "
         f.write(json.dumps(entry) + "\n")
     try:
         from dashboard.event_bus import bus
+
         bus.emit({"type": "audit_event", "ts": entry["ts"], "data": entry})
     except ImportError:
         pass

@@ -35,7 +35,7 @@ FALLBACK_SELECTORS = {
     ],
     "send_button": [
         'button[type="submit"]',
-        'button:has(svg[viewBox])',
+        "button:has(svg[viewBox])",
     ],
     "last_response": [
         ".prose:last-child",
@@ -79,7 +79,9 @@ async def _paste_via_clipboard(page: Page, text: str):
     await asyncio.sleep(0.5)
 
 
-async def _wait_for_response_complete(page: Page, stabilize_seconds: float = 3.0) -> str:
+async def _wait_for_response_complete(
+    page: Page, stabilize_seconds: float = 3.0
+) -> str:
     """
     4-layer wait to ensure Claude's response is fully complete before proceeding.
 
@@ -152,7 +154,7 @@ def _parse_prompts(raw_response: str) -> list[str]:
     """
     # Strategy 1: Numbered list (1. ... 2. ... 3. ...)
     # Match patterns like "1.", "1)", "1:", "Prompt 1:", etc.
-    numbered_pattern = r'(?:^|\n)\s*(?:(?:Prompt\s*)?(\d+)[.):\-]\s*)'
+    numbered_pattern = r"(?:^|\n)\s*(?:(?:Prompt\s*)?(\d+)[.):\-]\s*)"
     parts = re.split(numbered_pattern, raw_response)
 
     if len(parts) >= 5:  # At least 2 numbered items (number + text pairs)
@@ -182,7 +184,8 @@ def _parse_prompts(raw_response: str) -> list[str]:
     quoted = [
         line.strip().strip('"').strip("'").strip('"').strip('"')
         for line in lines
-        if line.strip() and (
+        if line.strip()
+        and (
             line.strip().startswith('"')
             or line.strip().startswith("'")
             or line.strip().startswith("\u201c")
@@ -192,7 +195,7 @@ def _parse_prompts(raw_response: str) -> list[str]:
         return quoted
 
     # Strategy 4: Markdown headers (### Prompt 1, etc.)
-    sections = re.split(r'(?:^|\n)#{1,3}\s+', raw_response)
+    sections = re.split(r"(?:^|\n)#{1,3}\s+", raw_response)
     sections = [s.strip() for s in sections if s.strip() and len(s.strip()) > 20]
     if 3 <= len(sections) <= 6:
         return sections
@@ -233,9 +236,9 @@ async def run(state: PipelineState):
 
     # Filter to only unprocessed rows
     pending_rows = [
-        r for r in rows
-        if r.row_id in state.rows
-        and state.rows[r.row_id].status == "pending"
+        r
+        for r in rows
+        if r.row_id in state.rows and state.rows[r.row_id].status == "pending"
     ]
 
     if not pending_rows:
@@ -264,7 +267,9 @@ async def run(state: PipelineState):
 
         # Check if login is needed
         if "login" in page.url.lower() or "sign" in page.url.lower():
-            log.warning("Claude.ai login required. Please log in manually in the browser.")
+            log.warning(
+                "Claude.ai login required. Please log in manually in the browser."
+            )
             input("Press Enter after you've logged in...")
             await page.goto(config.claude_project_url, wait_until="networkidle")
             await asyncio.sleep(3)
@@ -292,7 +297,9 @@ async def run(state: PipelineState):
                     log.warning("Still rate limited. Waiting 120 seconds...")
                     await asyncio.sleep(120)
                 if await _check_rate_limit(page):
-                    raise RuntimeError("Claude.ai rate limit persists after 3 minutes. Try again later.")
+                    raise RuntimeError(
+                        "Claude.ai rate limit persists after 3 minutes. Try again later."
+                    )
 
             # Compose the message: use CD format if CD system prompt is available
             cd_path = Path(config.cd_system_prompt_path)
@@ -374,7 +381,11 @@ async def run(state: PipelineState):
 
             # Validate prompts against CD V3 rules if CD mode is active
             if use_cd_format:
-                from utils.prompt_validator import validate_prompt_set, log_validation_result
+                from utils.prompt_validator import (
+                    validate_prompt_set,
+                    log_validation_result,
+                )
+
                 validation = validate_prompt_set(
                     prompt_texts,
                     enforce_anchor=config.cd_enforce_anchor,
@@ -382,12 +393,13 @@ async def run(state: PipelineState):
                 )
                 log_validation_result(row.row_id, validation)
                 if not validation.is_valid:
-                    log.warning(f"  Row {row.row_id}: CD validation failed but continuing (prompts saved for review)")
+                    log.warning(
+                        f"  Row {row.row_id}: CD validation failed but continuing (prompts saved for review)"
+                    )
 
             # Create prompt objects with SHA-256 hashes
             prompts = [
-                SinglePrompt(index=i, text=text)
-                for i, text in enumerate(prompt_texts)
+                SinglePrompt(index=i, text=text) for i, text in enumerate(prompt_texts)
             ]
 
             row_prompts = RowPrompts(
@@ -415,8 +427,10 @@ async def run(state: PipelineState):
             save_checkpoint(state)
 
             audit(
-                "PROMPT_GEN", row.row_id, "prompts_generated",
-                f"count={len(prompts)}, hash={row_prompts.aggregate_hash[:16]}..."
+                "PROMPT_GEN",
+                row.row_id,
+                "prompts_generated",
+                f"count={len(prompts)}, hash={row_prompts.aggregate_hash[:16]}...",
             )
 
             # Delay before next message to avoid rate limits

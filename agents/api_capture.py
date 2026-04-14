@@ -79,7 +79,9 @@ async def run_capture():
             if "genai-tools" in domain or "pocketfm" in domain:
                 frontend_cookies[name] = value
 
-        log.info(f"\nCaptured {len(api_cookies)} API cookies, {len(frontend_cookies)} frontend cookies")
+        log.info(
+            f"\nCaptured {len(api_cookies)} API cookies, {len(frontend_cookies)} frontend cookies"
+        )
         log.info(f"Cookie names: {list(api_cookies.keys())}")
 
         # Also capture by intercepting a live API request
@@ -168,8 +170,17 @@ async def run_capture():
             },
         },
         "available_aspect_ratios": [
-            "Default", "1:1", "16:9", "9:16", "4:3",
-            "3:2", "2:3", "5:4", "4:5", "3:4", "21:9",
+            "Default",
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:2",
+            "2:3",
+            "5:4",
+            "4:5",
+            "3:4",
+            "21:9",
         ],
         "available_resolutions": ["1K", "2K", "4K"],
         "available_image_counts": [1, 2],

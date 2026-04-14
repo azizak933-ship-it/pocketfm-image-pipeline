@@ -46,7 +46,9 @@ def _state_update(stage, rows):
             "started_at": _ts(),
             "last_checkpoint": _ts(),
             "total_rows": len(DEMO_ROWS),
-            "completed_rows": sum(1 for r in rows.values() if r["status"] == "written_back"),
+            "completed_rows": sum(
+                1 for r in rows.values() if r["status"] == "written_back"
+            ),
             "version": "1.0",
         },
     }
@@ -63,8 +65,12 @@ def _make_rows(statuses):
             "status": status,
             "prompt_count": 3 if status not in ("pending",) else None,
             "prompts_hash": "abc123" if status not in ("pending",) else None,
-            "image_paths": [f"data/images/row_{row_id}/p{j}.png" for j in range(3)] if status in ("images_generated", "written_back") else [],
-            "image_urls": [] if status != "written_back" else [f"https://drive.google.com/file/{row_id}_{j}" for j in range(3)],
+            "image_paths": [f"data/images/row_{row_id}/p{j}.png" for j in range(3)]
+            if status in ("images_generated", "written_back")
+            else [],
+            "image_urls": []
+            if status != "written_back"
+            else [f"https://drive.google.com/file/{row_id}_{j}" for j in range(3)],
             "error": None,
             "last_updated": _ts(),
         }
@@ -110,7 +116,9 @@ async def run_demo():
 
     for row_id in DEMO_ROWS:
         statuses[row_id] = "prompts_generated"
-        _audit("PROMPT_GEN", row_id, "prompts_generated", "count=3, hash=a1b2c3d4e5f6...")
+        _audit(
+            "PROMPT_GEN", row_id, "prompts_generated", "count=3, hash=a1b2c3d4e5f6..."
+        )
         _state_update("PROMPT_GEN", _make_rows(statuses))
         await asyncio.sleep(2)
 

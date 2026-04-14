@@ -42,12 +42,14 @@ def extract_from_gspread(worksheet) -> list[dict]:
         ref_images = [url for url in [ref1, ref2] if url and url.startswith("http")]
         aliases = _build_aliases(name)
 
-        characters.append({
-            "name": name.upper(),
-            "aliases": aliases,
-            "description": desc,
-            "reference_images": ref_images,
-        })
+        characters.append(
+            {
+                "name": name.upper(),
+                "aliases": aliases,
+                "description": desc,
+                "reference_images": ref_images,
+            }
+        )
 
     return characters
 
@@ -97,12 +99,14 @@ def extract_from_sheet(sheet_url: str, tab_name: str = "CC") -> list[dict]:
         # Build aliases for matching
         aliases = _build_aliases(name)
 
-        characters.append({
-            "name": name.upper(),
-            "aliases": aliases,
-            "description": desc,
-            "reference_images": ref_images,
-        })
+        characters.append(
+            {
+                "name": name.upper(),
+                "aliases": aliases,
+                "description": desc,
+                "reference_images": ref_images,
+            }
+        )
 
     return characters
 
@@ -131,12 +135,14 @@ def extract_from_excel(excel_path: str, tab_name: str = "CC") -> list[dict]:
 
         aliases = _build_aliases(name)
 
-        characters.append({
-            "name": name.upper(),
-            "aliases": aliases,
-            "description": desc,
-            "reference_images": ref_images,
-        })
+        characters.append(
+            {
+                "name": name.upper(),
+                "aliases": aliases,
+                "description": desc,
+                "reference_images": ref_images,
+            }
+        )
 
     return characters
 
@@ -152,18 +158,18 @@ def _build_aliases(name: str) -> list[str]:
 
     # Clean up brackets, slashes, parens
     clean = name.upper()
-    clean = re.sub(r'[/\\]', ' ', clean)
+    clean = re.sub(r"[/\\]", " ", clean)
 
     # Extract bracketed/parenthesized parts as separate aliases
-    brackets = re.findall(r'[\[\(](.*?)[\]\)]', clean)
+    brackets = re.findall(r"[\[\(](.*?)[\]\)]", clean)
     for b in brackets:
         b = b.strip()
         if b:
             aliases.add(b)
 
     # Remove brackets/parens for the base name
-    base = re.sub(r'[\[\(].*?[\]\)]', '', clean).strip()
-    base = re.sub(r'\s+', ' ', base)
+    base = re.sub(r"[\[\(].*?[\]\)]", "", clean).strip()
+    base = re.sub(r"\s+", " ", base)
 
     aliases.add(base)
 
@@ -204,7 +210,7 @@ def find_characters_in_prompt(prompt: str, bible: list[dict]) -> list[dict]:
     for char in bible:
         for alias in char["aliases"]:
             # Use word boundary matching to avoid false positives
-            pattern = r'\b' + re.escape(alias) + r'\b'
+            pattern = r"\b" + re.escape(alias) + r"\b"
             if re.search(pattern, prompt_upper):
                 matches.append(char)
                 break  # Don't match same character twice
@@ -212,7 +218,9 @@ def find_characters_in_prompt(prompt: str, bible: list[dict]) -> list[dict]:
     return matches
 
 
-def get_reference_images_for_prompt(prompt: str, bible: list[dict], max_images: int = 10) -> list[str]:
+def get_reference_images_for_prompt(
+    prompt: str, bible: list[dict], max_images: int = 10
+) -> list[str]:
     """Get all reference image URLs for characters mentioned in a prompt.
 
     Returns up to max_images URLs (PocketFM playground limit is 10).
@@ -228,7 +236,9 @@ def get_reference_images_for_prompt(prompt: str, bible: list[dict], max_images: 
 
     if characters:
         names = [c["name"] for c in characters]
-        log.info(f"  Reference images: {len(urls)} images for characters: {', '.join(names)}")
+        log.info(
+            f"  Reference images: {len(urls)} images for characters: {', '.join(names)}"
+        )
 
     return urls
 
@@ -253,8 +263,13 @@ def load_location_bible(path: str = str(LOCATION_BIBLE_PATH)) -> list[dict]:
         return json.load(f)
 
 
-def add_location(name: str, aliases: list[str] = None, description: str = "",
-                 reference_images: list[str] = None, path: str = str(LOCATION_BIBLE_PATH)):
+def add_location(
+    name: str,
+    aliases: list[str] = None,
+    description: str = "",
+    reference_images: list[str] = None,
+    path: str = str(LOCATION_BIBLE_PATH),
+):
     """Add or update a location in the location bible.
 
     Usage:
@@ -267,11 +282,15 @@ def add_location(name: str, aliases: list[str] = None, description: str = "",
     for loc in locations:
         if loc["name"].upper() == name.upper():
             if aliases:
-                loc["aliases"] = list(set(loc["aliases"] + [a.upper() for a in aliases]))
+                loc["aliases"] = list(
+                    set(loc["aliases"] + [a.upper() for a in aliases])
+                )
             if description:
                 loc["description"] = description
             if reference_images:
-                loc["reference_images"] = list(set(loc.get("reference_images", []) + reference_images))
+                loc["reference_images"] = list(
+                    set(loc.get("reference_images", []) + reference_images)
+                )
             save_location_bible(locations, path)
             log.info(f"Updated location: {name}")
             return
@@ -281,12 +300,14 @@ def add_location(name: str, aliases: list[str] = None, description: str = "",
     if aliases:
         all_aliases += [a.upper() for a in aliases]
 
-    locations.append({
-        "name": name.upper(),
-        "aliases": list(set(all_aliases)),
-        "description": description,
-        "reference_images": reference_images or [],
-    })
+    locations.append(
+        {
+            "name": name.upper(),
+            "aliases": list(set(all_aliases)),
+            "description": description,
+            "reference_images": reference_images or [],
+        }
+    )
     save_location_bible(locations, path)
     log.info(f"Added location: {name}")
 
@@ -298,7 +319,7 @@ def find_locations_in_prompt(prompt: str, locations: list[dict]) -> list[dict]:
 
     for loc in locations:
         for alias in loc["aliases"]:
-            pattern = r'\b' + re.escape(alias) + r'\b'
+            pattern = r"\b" + re.escape(alias) + r"\b"
             if re.search(pattern, prompt_upper):
                 matches.append(loc)
                 break
@@ -339,8 +360,14 @@ def get_all_reference_images_for_prompt(
                     break
 
     matched_chars = [c["name"] for c in characters] if characters else []
-    matched_locs = [l["name"] for l in find_locations_in_prompt(prompt, location_bible)] if location_bible else []
+    matched_locs = (
+        [l["name"] for l in find_locations_in_prompt(prompt, location_bible)]
+        if location_bible
+        else []
+    )
     if matched_chars or matched_locs:
-        log.info(f"  References: {len(urls)} images (chars: {matched_chars}, locs: {matched_locs})")
+        log.info(
+            f"  References: {len(urls)} images (chars: {matched_chars}, locs: {matched_locs})"
+        )
 
     return urls

@@ -5,7 +5,9 @@ class RowData(BaseModel):
     row_id: str
     row_index: int = Field(description="1-indexed row number in the sheet")
     data: dict[str, str] = Field(description="Column letter/name -> cell value")
-    cd_comments: str = Field(default="", description="Continuity Director comments for this row")
+    cd_comments: str = Field(
+        default="", description="Continuity Director comments for this row"
+    )
 
     def format_for_claude(self, template: str) -> str:
         """Format row data using the configured template."""
@@ -33,7 +35,7 @@ class RowData(BaseModel):
                 subtitle = val
                 break
 
-        parts.append(f"ROW {self.row_index}: \"{subtitle}\"")
+        parts.append(f'ROW {self.row_index}: "{subtitle}"')
 
         if self.cd_comments:
             parts.append(f"DIRECTOR'S NOTE: {self.cd_comments}")
@@ -41,7 +43,11 @@ class RowData(BaseModel):
         if character_bible:
             parts.append(f"\nCHARACTER BIBLE:\n{character_bible}")
 
-        parts.append("\nGenerate prompts for this row following the Nano Banana Pro formula exactly.")
-        parts.append("Do NOT reference any existing prompts. Use ONLY the system prompt rules and character bible.")
+        parts.append(
+            "\nGenerate prompts for this row following the Nano Banana Pro formula exactly."
+        )
+        parts.append(
+            "Do NOT reference any existing prompts. Use ONLY the system prompt rules and character bible."
+        )
 
         return "\n".join(parts)

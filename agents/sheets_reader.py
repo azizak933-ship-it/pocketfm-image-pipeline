@@ -24,6 +24,7 @@ SCOPES = [
 def _get_gspread_client() -> gspread.Client:
     """Authenticate with Google Sheets using service account or OAuth."""
     import os
+
     creds_path = os.environ.get("GOOGLE_CREDS_PATH", "credentials.json")
     if not Path(creds_path).exists():
         raise FileNotFoundError(
@@ -81,7 +82,9 @@ async def run(state: PipelineState):
         raise ValueError(f"Column '{col_ref}' not found in header: {header}")
 
     rid_idx = resolve_col(config.column_mapping.row_id)
-    input_indices = [(col, resolve_col(col)) for col in config.column_mapping.input_columns]
+    input_indices = [
+        (col, resolve_col(col)) for col in config.column_mapping.input_columns
+    ]
     output_idx = resolve_col(config.column_mapping.image_output)
 
     # CD comments column (optional)
@@ -89,9 +92,13 @@ async def run(state: PipelineState):
     if config.column_mapping.cd_comments:
         try:
             cd_comments_idx = resolve_col(config.column_mapping.cd_comments)
-            log.info(f"CD Comments column: {config.column_mapping.cd_comments} (index {cd_comments_idx})")
+            log.info(
+                f"CD Comments column: {config.column_mapping.cd_comments} (index {cd_comments_idx})"
+            )
         except ValueError:
-            log.warning(f"CD Comments column '{config.column_mapping.cd_comments}' not found, skipping")
+            log.warning(
+                f"CD Comments column '{config.column_mapping.cd_comments}' not found, skipping"
+            )
 
     # Read data rows
     start = config.start_row - 1  # Convert to 0-indexed
@@ -130,7 +137,14 @@ async def run(state: PipelineState):
         if cd_comments_idx is not None and cd_comments_idx < len(row_values):
             cd_comments = str(row_values[cd_comments_idx]).strip()
 
-        rows.append(RowData(row_id=row_id, row_index=actual_row_num, data=data, cd_comments=cd_comments))
+        rows.append(
+            RowData(
+                row_id=row_id,
+                row_index=actual_row_num,
+                data=data,
+                cd_comments=cd_comments,
+            )
+        )
 
     # Validate unique row IDs
     row_ids = [r.row_id for r in rows]
@@ -160,12 +174,18 @@ async def run(state: PipelineState):
             characters = extract_from_gspread(cc_worksheet)
             if characters:
                 save_bible(characters, config.character_bible_path)
-                log.info(f"Character bible auto-extracted: {len(characters)} characters from '{config.cc_tab_name}' tab")
+                log.info(
+                    f"Character bible auto-extracted: {len(characters)} characters from '{config.cc_tab_name}' tab"
+                )
                 audit("READ", "-", "bible_extracted", f"characters={len(characters)}")
             else:
-                log.info(f"CC tab '{config.cc_tab_name}' found but no characters extracted")
+                log.info(
+                    f"CC tab '{config.cc_tab_name}' found but no characters extracted"
+                )
         except gspread.exceptions.WorksheetNotFound:
-            log.info(f"No '{config.cc_tab_name}' tab found — skipping character bible extraction")
+            log.info(
+                f"No '{config.cc_tab_name}' tab found — skipping character bible extraction"
+            )
 
     save_checkpoint(state)
     log.info(f"Read {len(rows)} rows to process ({skipped} skipped as already done)")

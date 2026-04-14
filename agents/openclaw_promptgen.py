@@ -52,7 +52,7 @@ CRITICAL RULES:
 """
 
 
-def _load_cd_system_prompt(config: 'PipelineConfig') -> str:
+def _load_cd_system_prompt(config: "PipelineConfig") -> str:
     """Load the Continuity Director V3 system prompt and inject character bible."""
     cd_path = Path(config.cd_system_prompt_path)
     if not cd_path.exists():
@@ -188,7 +188,8 @@ async def run(state: PipelineState):
 
     # Filter to only unprocessed rows
     pending_rows = [
-        r for r in rows
+        r
+        for r in rows
         if r.row_id in state.rows and state.rows[r.row_id].status == "pending"
     ]
 
@@ -205,7 +206,9 @@ async def run(state: PipelineState):
     try:
         # Test connectivity first
         log.info("Testing OpenClaw API connection...")
-        test_result = await generator.generate_prompts("Test connection. Reply with 'OK'.")
+        test_result = await generator.generate_prompts(
+            "Test connection. Reply with 'OK'."
+        )
         if test_result:
             log.info("OpenClaw API connection successful")
         else:
@@ -247,7 +250,11 @@ async def run(state: PipelineState):
 
         # Validate prompts against CD V3 rules if CD mode is active
         if generator.use_cd_format:
-            from utils.prompt_validator import validate_prompt_set, log_validation_result
+            from utils.prompt_validator import (
+                validate_prompt_set,
+                log_validation_result,
+            )
+
             validation = validate_prompt_set(
                 prompt_texts,
                 enforce_anchor=config.cd_enforce_anchor,
@@ -255,7 +262,9 @@ async def run(state: PipelineState):
             )
             log_validation_result(row.row_id, validation)
             if not validation.is_valid:
-                log.warning(f"  Row {row.row_id}: CD validation failed but continuing (prompts saved for review)")
+                log.warning(
+                    f"  Row {row.row_id}: CD validation failed but continuing (prompts saved for review)"
+                )
 
         # Create prompt objects with SHA-256 hashes
         prompts = [
@@ -287,7 +296,9 @@ async def run(state: PipelineState):
         save_checkpoint(state)
 
         audit(
-            "PROMPT_GEN", row.row_id, "prompts_generated",
+            "PROMPT_GEN",
+            row.row_id,
+            "prompts_generated",
             f"count={len(prompts)}, hash={row_prompts.aggregate_hash[:16]}..., source=openclaw",
         )
 

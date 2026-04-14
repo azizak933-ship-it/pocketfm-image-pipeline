@@ -44,6 +44,14 @@ async def run(state: PipelineState):
 
     sheet_tab = input("Sheet tab name [Sheet1]: ").strip() or "Sheet1"
 
+    # Reference tabs
+    print("\n--- Reference Tabs ---")
+    print("These tabs contain character/location descriptions and image reference links.")
+    print("Common names: CC (Character Compendium), LC (Location Compendium), Canvas")
+    cc_tab = input("Character reference tab name [CC]: ").strip() or "CC"
+    lc_tab = input("Location reference tab name [LC]: ").strip() or "LC"
+    canvas_tab = input("Additional reference tab name (optional): ").strip() or ""
+
     # Column mapping
     print("\n--- Column Mapping ---")
     print("Enter column letters (e.g., A, B, C) or column header names.")
@@ -60,9 +68,11 @@ async def run(state: PipelineState):
         status=status_col,
     )
 
-    # Row range
-    start_row = int(input("Start row number [2]: ").strip() or "2")
-    end_row_raw = input("End row number [all]: ").strip()
+    # Default row range (used as fallback — overridden daily at run time)
+    print("\n--- Default Row Range ---")
+    print("This is the fallback. You'll be asked for today's rows at the start of each run.")
+    start_row = int(input("Default start row [2]: ").strip() or "2")
+    end_row_raw = input("Default end row [all]: ").strip()
     end_row = int(end_row_raw) if end_row_raw else None
 
     # Claude Project
@@ -70,10 +80,14 @@ async def run(state: PipelineState):
     while not is_valid_claude_project_url(claude_url):
         claude_url = input("Claude Project/Chat URL: ").strip()
         if not is_valid_claude_project_url(claude_url):
-            print("  Invalid URL. Must be: https://claude.ai/project/... or https://claude.ai/chat/...")
+            print(
+                "  Invalid URL. Must be: https://claude.ai/project/... or https://claude.ai/chat/..."
+            )
 
     # Message template
-    print(f"\nAvailable placeholders: {{row_data}} (all columns), or {{col_X}} for specific columns.")
+    print(
+        f"\nAvailable placeholders: {{row_data}} (all columns), or {{col_X}} for specific columns."
+    )
     print(f"Your input columns: {input_cols}")
     template = input("Message template [{row_data}]: ").strip() or "{row_data}"
 
@@ -82,7 +96,16 @@ async def run(state: PipelineState):
     print("Model: Gemini 3 Pro (always)")
 
     VALID_ASPECT_RATIOS = [
-        "1:1", "16:9", "9:16", "4:3", "3:2", "2:3", "5:4", "4:5", "3:4", "21:9",
+        "1:1",
+        "16:9",
+        "9:16",
+        "4:3",
+        "3:2",
+        "2:3",
+        "5:4",
+        "4:5",
+        "3:4",
+        "21:9",
     ]
     print(f"\nAspect ratios: {', '.join(VALID_ASPECT_RATIOS)}")
     aspect_ratio = ""
@@ -105,18 +128,30 @@ async def run(state: PipelineState):
     # Check for API capture
     api_capture_path = Path("data/api_capture.json")
     if not api_capture_path.exists():
-        log.warning("No API capture file found. Run 'python main.py capture-api' first for image generation.")
+        log.warning(
+            "No API capture file found. Run 'python main.py capture-api' first for image generation."
+        )
 
     # Google Drive folder
-    drive_folder = input("Google Drive folder ID for image uploads (optional): ").strip() or None
+    drive_folder = (
+        input("Google Drive folder ID for image uploads (optional): ").strip() or None
+    )
 
     # Claude timing
-    claude_delay = float(input("Delay between Claude messages in seconds [5]: ").strip() or "5")
+    claude_delay = float(
+        input("Delay between Claude messages in seconds [5]: ").strip() or "5"
+    )
+
+    ref_tabs = [t for t in [cc_tab, lc_tab, canvas_tab] if t]
 
     config = PipelineConfig(
         project_name=project_name,
         sheet_url=sheet_url,
         sheet_tab_name=sheet_tab,
+        cc_tab_name=cc_tab,
+        lc_tab_name=lc_tab,
+        canvas_tab_name=canvas_tab,
+        ref_tabs=ref_tabs,
         column_mapping=column_mapping,
         start_row=start_row,
         end_row=end_row,

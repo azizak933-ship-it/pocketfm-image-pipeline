@@ -61,7 +61,9 @@ POLL_MAX_ATTEMPTS = 60  # 5 minutes max wait
 
 
 class PocketFMAdapter(BaseImageAdapter):
-    def __init__(self, cookies: dict[str, str] = None, capture_path: str = str(CAPTURE_FILE)):
+    def __init__(
+        self, cookies: dict[str, str] = None, capture_path: str = str(CAPTURE_FILE)
+    ):
         """
         Initialize with auth cookies extracted from browser session.
 
@@ -101,10 +103,20 @@ class PocketFMAdapter(BaseImageAdapter):
         log.warning(f"Unknown model '{model}', defaulting to gemini-3-pro")
         return MODELS["gemini-3-pro"]
 
-    @with_retry(max_attempts=3, base_delay=5.0, retryable_exceptions=(httpx.TransportError, httpx.TimeoutException))
-    async def _submit_task(self, prompt: str, aspect_ratio: str, model: str,
-                           resolution: str = "2K", num_images: int = 1,
-                           reference_image_urls: list[str] = None) -> int:
+    @with_retry(
+        max_attempts=3,
+        base_delay=5.0,
+        retryable_exceptions=(httpx.TransportError, httpx.TimeoutException),
+    )
+    async def _submit_task(
+        self,
+        prompt: str,
+        aspect_ratio: str,
+        model: str,
+        resolution: str = "2K",
+        num_images: int = 1,
+        reference_image_urls: list[str] = None,
+    ) -> int:
         """Submit an image generation task. Returns the task_id.
 
         Args:
@@ -139,14 +151,18 @@ class PocketFMAdapter(BaseImageAdapter):
             raise httpx.TransportError("Rate limited (429)")
 
         if resp.status_code not in (200, 201, 202):
-            raise RuntimeError(f"Unexpected status {resp.status_code}: {resp.text[:200]}")
+            raise RuntimeError(
+                f"Unexpected status {resp.status_code}: {resp.text[:200]}"
+            )
 
         data = resp.json()
         task_id = data.get("task_id") or data.get("id")
         if not task_id:
             # Try to extract from response
             log.warning(f"No task_id in response. Keys: {list(data.keys())}")
-            raise RuntimeError(f"Cannot extract task_id from response: {list(data.keys())}")
+            raise RuntimeError(
+                f"Cannot extract task_id from response: {list(data.keys())}"
+            )
 
         log.info(f"  Task submitted: {task_id}")
         return task_id
@@ -175,16 +191,25 @@ class PocketFMAdapter(BaseImageAdapter):
                 raise RuntimeError(f"Task {task_id} failed: {data}")
             elif status == "pending":
                 if attempt % 6 == 0:  # Log every 30 seconds
-                    log.info(f"  Task {task_id}: still pending ({attempt * POLL_INTERVAL_SECONDS}s)")
+                    log.info(
+                        f"  Task {task_id}: still pending ({attempt * POLL_INTERVAL_SECONDS}s)"
+                    )
                 await asyncio.sleep(POLL_INTERVAL_SECONDS)
             else:
                 log.warning(f"  Task {task_id}: unknown status '{status}'")
                 await asyncio.sleep(POLL_INTERVAL_SECONDS)
 
-        raise TimeoutError(f"Task {task_id} did not complete within {POLL_MAX_ATTEMPTS * POLL_INTERVAL_SECONDS}s")
+        raise TimeoutError(
+            f"Task {task_id} did not complete within {POLL_MAX_ATTEMPTS * POLL_INTERVAL_SECONDS}s"
+        )
 
-    async def generate_image(self, prompt: str, aspect_ratio: str, model: str,
-                             reference_image_urls: list[str] = None) -> ImageResult:
+    async def generate_image(
+        self,
+        prompt: str,
+        aspect_ratio: str,
+        model: str,
+        reference_image_urls: list[str] = None,
+    ) -> ImageResult:
         """
         Generate an image via PocketFM's async task API.
 
@@ -195,8 +220,9 @@ class PocketFMAdapter(BaseImageAdapter):
         start_time = time.monotonic()
 
         # Step 1: Submit
-        task_id = await self._submit_task(prompt, aspect_ratio, model,
-                                          reference_image_urls=reference_image_urls)
+        task_id = await self._submit_task(
+            prompt, aspect_ratio, model, reference_image_urls=reference_image_urls
+        )
 
         # Step 2: Poll until complete
         task_data = await self._poll_task(task_id)

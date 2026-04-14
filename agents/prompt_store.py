@@ -43,9 +43,7 @@ async def run(state: PipelineState):
             continue
 
         # Read from disk (NOT from memory — disk is the source of truth)
-        row_prompts = RowPrompts.model_validate(
-            json.loads(prompt_file.read_text())
-        )
+        row_prompts = RowPrompts.model_validate(json.loads(prompt_file.read_text()))
 
         # Verify every hash
         ok, hash_errors = row_prompts.verify_all_integrity()
@@ -58,14 +56,16 @@ async def run(state: PipelineState):
         else:
             progress.status = "prompts_stored"
             verified += 1
-            audit("STORE", row_id, "prompts_verified", f"count={len(row_prompts.prompts)}")
+            audit(
+                "STORE", row_id, "prompts_verified", f"count={len(row_prompts.prompts)}"
+            )
 
     save_checkpoint(state)
 
     if errors_found:
-        log.error(f"\n{'='*60}")
+        log.error(f"\n{'=' * 60}")
         log.error(f"PROMPT INTEGRITY CHECK FAILED — {len(errors_found)} errors:")
-        log.error(f"{'='*60}")
+        log.error(f"{'=' * 60}")
         for err in errors_found:
             log.error(f"  {err}")
         log.error(f"\nPipeline HALTED. Prompts may have been corrupted.")
@@ -76,11 +76,13 @@ async def run(state: PipelineState):
     index = []
     for row_id, progress in state.rows.items():
         if progress.status == "prompts_stored":
-            index.append({
-                "row_id": row_id,
-                "prompt_count": progress.prompt_count,
-                "hash": progress.prompts_hash,
-            })
+            index.append(
+                {
+                    "row_id": row_id,
+                    "prompt_count": progress.prompt_count,
+                    "hash": progress.prompts_hash,
+                }
+            )
 
     index_path = prompts_dir / "_index.json"
     index_path.write_text(json.dumps(index, indent=2))

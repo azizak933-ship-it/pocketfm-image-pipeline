@@ -62,19 +62,25 @@ async def websocket_endpoint(ws: WebSocket):
 
     # Send initial snapshot
     state_file = DATA_DIR / "state.json"
-    state = json.loads(state_file.read_text()) if state_file.exists() else {"stage": "INIT", "rows": {}}
+    state = (
+        json.loads(state_file.read_text())
+        if state_file.exists()
+        else {"stage": "INIT", "rows": {}}
+    )
     config_file = DATA_DIR / "config.json"
     config = json.loads(config_file.read_text()) if config_file.exists() else {}
     audit_entries = watcher.get_recent_audit(50)
 
-    await ws.send_json({
-        "type": "snapshot",
-        "data": {
-            "state": state,
-            "config": config,
-            "audit": audit_entries,
+    await ws.send_json(
+        {
+            "type": "snapshot",
+            "data": {
+                "state": state,
+                "config": config,
+                "audit": audit_entries,
+            },
         }
-    })
+    )
 
     try:
         # Stream events from the bus
@@ -93,7 +99,12 @@ async def websocket_endpoint(ws: WebSocket):
         bus.unsubscribe(queue)
 
 
-async def start_server(port: int = 8420, with_pipeline: bool = False, open_browser: bool = False, demo: bool = False):
+async def start_server(
+    port: int = 8420,
+    with_pipeline: bool = False,
+    open_browser: bool = False,
+    demo: bool = False,
+):
     """Start the dashboard server programmatically."""
     import os
     import uvicorn
@@ -108,19 +119,25 @@ async def start_server(port: int = 8420, with_pipeline: bool = False, open_brows
     pipeline_task = None
     if demo:
         from dashboard.demo import run_demo
+
         pipeline_task = asyncio.create_task(run_demo())
     elif with_pipeline:
+
         async def run_pipeline():
             await asyncio.sleep(1)
             from main import cmd_run
+
             try:
                 await cmd_run()
             except Exception as e:
                 print(f"Pipeline error: {e}")
+
         pipeline_task = asyncio.create_task(run_pipeline())
 
     if open_browser:
-        asyncio.get_event_loop().call_later(1.5, lambda: webbrowser.open(f"http://localhost:{port}"))
+        asyncio.get_event_loop().call_later(
+            1.5, lambda: webbrowser.open(f"http://localhost:{port}")
+        )
 
     print(f"Dashboard running at http://localhost:{port}")
     config = uvicorn.Config(app, host="0.0.0.0", port=port, log_level="warning")

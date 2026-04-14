@@ -54,3 +54,4 @@ dashboard/static/lib/
 
 # macOS
 .DS_Store
+.gitnexus

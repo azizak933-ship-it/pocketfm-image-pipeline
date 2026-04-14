@@ -8,6 +8,7 @@ import uuid
 class PipelineStage(str, Enum):
     INIT = "INIT"
     CONFIG = "CONFIG"
+    EXTRACT_REFS = "EXTRACT_REFS"   # reads CC/LC/Canvas tabs, uploads refs to GCS
     READ = "READ"
     PROMPT_GEN = "PROMPT_GEN"
     STORE = "STORE"
@@ -20,6 +21,7 @@ class PipelineStage(str, Enum):
 STAGE_ORDER = [
     PipelineStage.INIT,
     PipelineStage.CONFIG,
+    PipelineStage.EXTRACT_REFS,
     PipelineStage.READ,
     PipelineStage.PROMPT_GEN,
     PipelineStage.STORE,
@@ -58,4 +60,7 @@ class PipelineState(BaseModel):
     last_checkpoint: datetime = Field(default_factory=datetime.now)
     total_rows: int = 0
     completed_rows: int = 0
+    # Daily run override — set per-run, not saved in config
+    run_start_row: Optional[int] = None
+    run_end_row: Optional[int] = None
     version: str = "1.0"

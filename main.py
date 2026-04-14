@@ -38,33 +38,35 @@ def _get_prompt_gen_handler(config: PipelineConfig):
 
     if method == PromptGenMethod.OLLAMA or method == PromptGenMethod.OPENCLAW:
         from agents.openclaw_promptgen import run
+
         return run
     elif method == PromptGenMethod.CLAUDE_UI:
         from agents.claude_automator import run
+
         return run
     else:
         raise ValueError(f"Unknown prompt generation method: {method}")
 
 
-async def cmd_run():
+async def cmd_run(start_row: int = None, end_row: int = None):
     """Start or resume the full pipeline."""
     runner = PipelineRunner()
 
     # Register stage handlers
     from config.config_agent import run as config_run
+    from agents.ref_extractor import run as extract_refs_run
     from agents.sheets_reader import run as read_run
     from agents.prompt_store import run as store_run
     from agents.image_generator import run as image_run
     from agents.sheets_writer import run as write_run
 
     runner.register(PipelineStage.CONFIG, config_run)
+    runner.register(PipelineStage.EXTRACT_REFS, extract_refs_run)
     runner.register(PipelineStage.READ, read_run)
     runner.register(PipelineStage.STORE, store_run)
     runner.register(PipelineStage.IMAGE_GEN, image_run)
     runner.register(PipelineStage.WRITE_BACK, write_run)
 
-    # Prompt generation handler depends on config — register after CONFIG stage completes
-    # For now, register a wrapper that loads the right handler dynamically
     async def prompt_gen_handler(state: PipelineState):
         config_path = Path(state.config_path)
         if config_path.exists():
@@ -72,16 +74,19 @@ async def cmd_run():
             handler = _get_prompt_gen_handler(config)
             await handler(state)
         else:
-            raise RuntimeError("Config not found. Cannot determine prompt generation method.")
+            raise RuntimeError(
+                "Config not found. Cannot determine prompt generation method."
+            )
 
     runner.register(PipelineStage.PROMPT_GEN, prompt_gen_handler)
 
-    await runner.run()
+    await runner.run(start_row=start_row, end_row=end_row)
 
 
 async def cmd_capture_api():
     """Run the PocketFM API capture tool."""
     from agents.api_capture import run_capture
+
     await run_capture()
 
 
@@ -182,7 +187,9 @@ def main():
     parser = argparse.ArgumentParser(description="Production Pipeline Automation")
     sub = parser.add_subparsers(dest="command", help="Command to run")
 
-    sub.add_parser("run", help="Start or resume the full pipeline")
+    run_parser = sub.add_parser("run", help="Start or resume the full pipeline")
+    run_parser.add_argument("--rows", nargs=2, metavar=("START", "END"), type=int,
+                            help="Row range to process today (e.g. --rows 31 40)")
     sub.add_parser("capture-api", help="Capture the PocketFM image generation API")
     sub.add_parser("status", help="Show current pipeline state")
 
@@ -192,15 +199,23 @@ def main():
     sub.add_parser("validate", help="Re-verify all stored prompt hashes")
 
     dash_parser = sub.add_parser("dashboard", help="Launch monitoring dashboard")
-    dash_parser.add_argument("--port", type=int, default=8420, help="Server port (default: 8420)")
-    dash_parser.add_argument("--with-pipeline", action="store_true", help="Also run the pipeline")
-    dash_parser.add_argument("--demo", action="store_true", help="Run with simulated pipeline data")
+    dash_parser.add_argument(
+        "--port", type=int, default=8420, help="Server port (default: 8420)"
+    )
+    dash_parser.add_argument(
+        "--with-pipeline", action="store_true", help="Also run the pipeline"
+    )
+    dash_parser.add_argument(
+        "--demo", action="store_true", help="Run with simulated pipeline data"
+    )
     dash_parser.add_argument("--open", action="store_true", help="Auto-open browser")
 
     args = parser.parse_args()
 
     if args.command == "run":
-        asyncio.run(cmd_run())
+        start_row = args.rows[0] if args.rows else None
+        end_row = args.rows[1] if args.rows else None
+        asyncio.run(cmd_run(start_row=start_row, end_row=end_row))
     elif args.command == "capture-api":
         asyncio.run(cmd_capture_api())
     elif args.command == "status":
@@ -211,12 +226,15 @@ def main():
         asyncio.run(cmd_validate())
     elif args.command == "dashboard":
         from dashboard.server import start_server
-        asyncio.run(start_server(
-            port=args.port,
-            with_pipeline=args.with_pipeline,
-            open_browser=args.open,
-            demo=args.demo,
-        ))
+
+        asyncio.run(
+            start_server(
+                port=args.port,
+                with_pipeline=args.with_pipeline,
+                open_browser=args.open,
+                demo=args.demo,
+            )
+        )
     else:
         parser.print_help()
 

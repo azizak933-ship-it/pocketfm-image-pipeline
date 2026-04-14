@@ -5,18 +5,26 @@ from pydantic import BaseModel, Field
 
 
 class PromptGenMethod(str, Enum):
-    OLLAMA = "ollama"          # Direct Ollama API (localhost:11434) — FREE
-    OPENCLAW = "openclaw"      # OpenClaw UI API (localhost:18789) — FREE
-    CLAUDE_UI = "claude_ui"    # Claude.ai browser automation — uses subscription
+    OLLAMA = "ollama"  # Direct Ollama API (localhost:11434) — FREE
+    OPENCLAW = "openclaw"  # OpenClaw UI API (localhost:18789) — FREE
+    CLAUDE_UI = "claude_ui"  # Claude.ai browser automation — uses subscription
 
 
 class ColumnMapping(BaseModel):
     row_id: str = Field(description="Column letter/name for unique row identifier")
-    input_columns: list[str] = Field(description="Column letters/names to feed to prompt generator")
+    input_columns: list[str] = Field(
+        description="Column letters/names to feed to prompt generator"
+    )
     image_output: str = Field(description="Column letter/name where image URLs go")
     status: str = Field(description="Column letter/name for pipeline status tracking")
-    cd_comments: str = Field(default="", description="Column letter/name for Continuity Director comments (optional)")
-    prompt_output: str = Field(default="", description="Column letter/name where generated prompts are written (optional)")
+    cd_comments: str = Field(
+        default="",
+        description="Column letter/name for Continuity Director comments (optional)",
+    )
+    prompt_output: str = Field(
+        default="",
+        description="Column letter/name where generated prompts are written (optional)",
+    )
 
 
 class PipelineConfig(BaseModel):
@@ -24,8 +32,12 @@ class PipelineConfig(BaseModel):
     sheet_url: str
     sheet_tab_name: str = "Sheet1"
     column_mapping: ColumnMapping
-    start_row: int = Field(default=2, description="First data row (1-indexed, skip header)")
-    end_row: Optional[int] = Field(default=None, description="Last data row, None = all rows")
+    start_row: int = Field(
+        default=2, description="First data row (1-indexed, skip header)"
+    )
+    end_row: Optional[int] = Field(
+        default=None, description="Last data row, None = all rows"
+    )
 
     # --- Prompt Generation (choose one method) ---
     prompt_gen_method: PromptGenMethod = Field(
@@ -49,7 +61,9 @@ class PipelineConfig(BaseModel):
     openclaw_custom_instructions: str = Field(default="")
 
     # Claude.ai UI settings (uses existing subscription)
-    claude_project_url: str = Field(default="", description="URL of the Claude Project chat")
+    claude_project_url: str = Field(
+        default="", description="URL of the Claude Project chat"
+    )
     claude_delay_seconds: float = Field(default=5.0)
     response_stabilize_seconds: float = Field(default=3.0)
 
@@ -64,7 +78,23 @@ class PipelineConfig(BaseModel):
     )
     cc_tab_name: str = Field(
         default="CC",
-        description="Name of the Character Compendium tab in the spreadsheet (auto-extracts bible from it)",
+        description="Name of the Character Compendium tab (auto-extracts character bible)",
+    )
+    lc_tab_name: str = Field(
+        default="LC",
+        description="Name of the Location Compendium tab (auto-extracts location bible)",
+    )
+    canvas_tab_name: str = Field(
+        default="",
+        description="Name of any additional reference tab (Canvas, etc.) — optional",
+    )
+    location_bible_path: str = Field(
+        default="data/location_bible.json",
+        description="Path to location bible file (auto-extracted from LC tab)",
+    )
+    ref_tabs: list[str] = Field(
+        default_factory=list,
+        description="All reference tab names to extract from (auto-populated from cc/lc/canvas_tab_name)",
     )
     cd_enforce_anchor: bool = Field(
         default=True,
@@ -79,8 +109,13 @@ class PipelineConfig(BaseModel):
     # Model is ALWAYS Gemini 3 Pro — hardcoded, never changes
     image_model: str = Field(default="gemini-3-pro", description="Always gemini-3-pro")
     # These two are asked EVERY run (not saved across runs)
-    aspect_ratio: str = Field(default="1:1", description="Image aspect ratio for this project")
-    prompts_per_row: int = Field(default=3, description="Prompts to generate per row — same count for prompt gen AND image gen")
+    aspect_ratio: str = Field(
+        default="1:1", description="Image aspect ratio for this project"
+    )
+    prompts_per_row: int = Field(
+        default=3,
+        description="Prompts to generate per row — same count for prompt gen AND image gen",
+    )
     max_concurrent_images: int = Field(default=3)
 
     # --- Google Drive (for image upload) ---
